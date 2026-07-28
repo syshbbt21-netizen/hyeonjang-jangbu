@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>현장장부 · 건설 일용직 노무관리 데모</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root{
+  --paper:#E7E9EC; --card:#F6F7F8; --ink:#16181B; --steel:#5B6570;
+  --line:#CDD1D6; --amber:#F2A200; --amber-d:#B87A00; --ok:#1F7A4D;
+  --off:#9AA0A7; --danger:#B23B2E;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  font-family:'IBM Plex Sans KR',system-ui,sans-serif;
+  color:var(--ink); background:var(--paper);
+  min-height:100vh; -webkit-font-smoothing:antialiased;
+}
+
+/* 상단바 */
+.hjb-bar{
+  background:var(--ink); color:#fff;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:16px; padding:14px 20px; flex-wrap:wrap;
+}
+.hjb-brand{display:flex; align-items:center; gap:12px;}
+.hjb-mark{
+  width:40px; height:40px; display:grid; place-items:center;
+  background:var(--amber); color:var(--ink); border-radius:7px;
+  font-family:'Black Han Sans',sans-serif; font-size:22px;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);
+}
+.hjb-brand h1{
+  font-family:'Black Han Sans',sans-serif; font-weight:400;
+  font-size:23px; letter-spacing:.5px; line-height:1;
+}
+.hjb-brand p{margin-top:3px; font-size:11px; color:#9BA3AD; letter-spacing:.3px;}
+.hjb-site{
+  display:flex; align-items:center; gap:9px; font-size:13px;
+  background:rgba(255,255,255,.07); padding:8px 13px; border-radius:8px;
+  border:1px solid rgba(255,255,255,.09);
+}
+.hjb-site-label{font-size:10px; color:var(--amber); letter-spacing:1px; font-weight:600;}
+.hjb-site b{font-weight:600; color:#EEF0F2;}
+.hjb-site-month{
+  font-family:'IBM Plex Mono',monospace; color:#B7BEC6; font-size:12px;
+  padding-left:9px; border-left:1px solid rgba(255,255,255,.15);
+}
+
+/* 탭 */
+.hjb-tabs{
+  display:flex; gap:2px; padding:0 20px; background:var(--ink);
+  border-top:1px solid rgba(255,255,255,.08);
+}
+.hjb-tabs button{
+  border:0; background:transparent; cursor:pointer;
+  color:#8C949E; font-family:inherit; font-size:14px; font-weight:600;
+  padding:12px 16px; border-bottom:3px solid transparent; transition:.15s;
+}
+.hjb-tabs button:hover{color:#D3D8DE;}
+.hjb-tabs button.on{color:#fff; border-bottom-color:var(--amber);}
+
+.hjb-main{max-width:1080px; margin:0 auto; padding:24px 20px 40px;}
+
+/* 섹션 헤더 */
+.hjb-grid-head{
+  display:flex; align-items:flex-end; justify-content:space-between;
+  gap:16px; flex-wrap:wrap; margin-bottom:14px;
+}
+.hjb-grid-head h2{font-size:20px; font-weight:700; letter-spacing:-.2px;}
+.hjb-grid-head h2 span{color:var(--steel); font-weight:500; font-size:14px;}
+
+/* 현장 노트 */
+.hjb-note{
+  background:#FFF6E3; border:1px solid #F1D79A;
+  border-left:4px solid var(--amber);
+  border-radius:8px; padding:11px 14px; margin-bottom:18px;
+}
+.hjb-note-tag{font-size:11px; font-weight:700; color:var(--amber-d); letter-spacing:.2px;}
+.hjb-note p{margin-top:5px; font-size:13px; line-height:1.6; color:#5A4B28;}
+.hjb-note b{color:#3d3316;}
+
+/* 소개 */
+.hjb-intro-lead{margin-bottom:26px;}
+.hjb-eyebrow{font-size:11px; font-weight:700; letter-spacing:2px; color:var(--amber-d); margin-bottom:8px;}
+.hjb-intro-lead h2{font-size:27px; line-height:1.32; font-weight:700; margin-bottom:14px; letter-spacing:-.5px;}
+.hjb-intro-lead h2 em{font-style:normal; color:var(--amber-d); box-shadow:inset 0 -10px 0 #FCE7B4;}
+.hjb-intro-body{font-size:14px; line-height:1.75; color:#3B424A; max-width:640px;}
+.hjb-intro-body b{color:var(--ink);}
+.hjb-points{display:grid; gap:12px; margin-bottom:26px;}
+@media(min-width:640px){.hjb-points{grid-template-columns:1fr 1fr;}}
+.hjb-point{display:flex; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px;}
+.hjb-point-no{font-family:'Black Han Sans',sans-serif; font-size:24px; color:var(--amber); line-height:1; flex-shrink:0;}
+.hjb-point h3{margin-bottom:6px; font-size:15px; font-weight:700;}
+.hjb-point p{font-size:13px; line-height:1.65; color:#525a62;}
+.hjb-intro-foot{background:var(--ink); color:#DDE1E6; border-radius:12px; padding:20px 22px; display:flex; gap:20px; justify-content:space-between; flex-wrap:wrap; align-items:center;}
+.hjb-foot-label{font-size:11px; font-weight:700; letter-spacing:1.5px; color:var(--amber);}
+.hjb-intro-foot p{margin-top:8px; font-size:13px; line-height:1.7; max-width:560px;}
+.hjb-intro-foot b{color:#fff;}
+.hjb-chips{display:flex; flex-wrap:wrap; gap:7px;}
+.hjb-chips span{font-family:'IBM Plex Mono',monospace; font-size:11px; color:#cfd4da; border:1px solid rgba(255,255,255,.2); border-radius:5px; padding:5px 9px;}
+
+/* 출역부 그리드 */
+.hjb-legend{display:flex; gap:14px; align-items:center; font-size:12px; color:var(--steel); flex-wrap:wrap;}
+.hjb-legend .sw{display:inline-block; width:14px; height:14px; border-radius:3px; margin-right:4px; vertical-align:-2px; border:1px solid rgba(0,0,0,.12);}
+.hjb-legend-hint{color:var(--amber-d); font-weight:600;}
+.sw.g05{background:#FCE3A6;} .sw.g1{background:var(--amber);} .sw.g15{background:var(--amber-d);}
+.hjb-grid-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--card);}
+.hjb-grid{border-collapse:collapse; font-family:'IBM Plex Mono',monospace; font-size:12px; width:100%;}
+.hjb-grid th,.hjb-grid td{border:1px solid #E0E3E7; text-align:center;}
+.hjb-grid thead th{background:#EDEFF1; color:var(--steel); padding:6px 0; font-weight:600; min-width:30px;}
+.hjb-grid thead th.sun{color:var(--danger);} .hjb-grid thead th.sat{color:#2b6cb0;}
+.d-num{display:block; font-size:12px; color:var(--ink);}
+.d-dow{display:block; font-size:9px; opacity:.7;}
+.sticky-col{position:sticky; left:0; z-index:2;}
+.hjb-namehead{background:var(--ink)!important; color:#fff!important; min-width:96px; text-align:left; padding-left:12px;}
+.hjb-namecell{background:var(--card); text-align:left; padding:6px 12px; min-width:96px; box-shadow:1px 0 0 var(--line);}
+.hjb-namecell b{display:block; font-family:'IBM Plex Sans KR'; font-size:13px;}
+.hjb-namecell span{display:block; font-size:10px; color:var(--steel);}
+.hjb-cell{cursor:pointer; height:34px; color:var(--ink); font-weight:600; transition:background .1s; user-select:none;}
+.hjb-cell.wknd{background:#F0F1F3;}
+.hjb-cell:hover{outline:2px solid var(--amber); outline-offset:-2px;}
+.hjb-cell:focus-visible{outline:2px solid var(--amber); outline-offset:-2px;}
+.hjb-cell.g1{background:var(--amber);} .hjb-cell.g05{background:#FCE3A6;} .hjb-cell.g15{background:var(--amber-d); color:#fff;}
+.hjb-sumhead{background:#E3E6E9!important; color:var(--ink)!important; min-width:40px;}
+.hjb-sum{font-weight:700; background:#F0F1F3;}
+.hjb-sum.amber{color:var(--amber-d);}
+
+/* 요약 */
+.hjb-summary{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:18px;}
+@media(min-width:720px){.hjb-summary{grid-template-columns:repeat(5,1fr);}}
+.hjb-summary .cell{background:var(--card); border:1px solid var(--line); border-radius:9px; padding:12px 14px;}
+.hjb-summary span{display:block; font-size:11px; color:var(--steel); margin-bottom:5px;}
+.hjb-summary b{font-family:'IBM Plex Mono',monospace; font-size:16px; font-weight:600;}
+.hjb-summary .hi{background:var(--ink);} .hjb-summary .hi span{color:#9BA3AD;} .hjb-summary .hi b{color:var(--amber);}
+
+/* 카드 */
+.hjb-cards{display:grid; gap:14px; margin-bottom:22px;}
+@media(min-width:640px){.hjb-cards{grid-template-columns:1fr 1fr;}}
+.hjb-card{background:var(--card); border:1px solid var(--line); border-radius:11px; padding:16px 18px;}
+.hjb-card-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px;}
+.hjb-card-top b{font-size:17px;}
+.hjb-job{font-size:12px; color:#fff; background:var(--steel); padding:2px 8px; border-radius:20px; margin-left:6px;}
+.hjb-daily{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--steel);}
+.hjb-card-stats{display:flex; gap:18px; padding:10px 0; border-top:1px dashed var(--line); border-bottom:1px dashed var(--line); margin-bottom:12px;}
+.hjb-card-stats div{font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:600;}
+.hjb-card-stats span{display:block; font-family:'IBM Plex Sans KR'; font-size:11px; color:var(--steel); font-weight:400; margin-bottom:2px;}
+.hjb-badges{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;}
+.hjb-badge{display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:4px 9px; border-radius:6px;}
+.hjb-badge-on{background:#E4F3EB; color:var(--ok); border:1px solid #B7E0C7;}
+.hjb-badge-off{background:#EEF0F2; color:var(--off); border:1px solid #DADEE2;}
+.hjb-dot{width:6px; height:6px; border-radius:50%; background:currentColor;}
+.hjb-reason{font-size:11.5px; color:var(--danger); margin-bottom:10px; font-weight:500;}
+.hjb-card-money{display:flex; gap:10px; margin:12px 0;}
+.hjb-ded,.hjb-net{flex:1; border-radius:8px; padding:10px 12px;}
+.hjb-ded{background:#F0F1F3;} .hjb-net{background:var(--ink);}
+.hjb-card-money span{display:block; font-size:11px; margin-bottom:3px;}
+.hjb-ded span{color:var(--steel);} .hjb-net span{color:#9BA3AD;}
+.hjb-card-money b{font-family:'IBM Plex Mono',monospace; font-size:16px; font-weight:600;}
+.hjb-ded b{color:var(--danger);} .hjb-net b{color:var(--amber);}
+.hjb-card-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:12px; border-top:1px solid var(--line);}
+.hjb-retire-tag{font-size:11.5px; color:var(--steel);}
+.hjb-retire-tag b{font-family:'IBM Plex Mono',monospace; color:var(--amber-d); font-size:13px; margin-left:3px;}
+.hjb-slip-btn{border:1px solid var(--ink); background:#fff; color:var(--ink); font-family:inherit; font-size:12px; font-weight:600; padding:7px 13px; border-radius:7px; cursor:pointer; transition:.15s;}
+.hjb-slip-btn:hover{background:var(--ink); color:#fff;}
+
+/* 요율표 */
+.hjb-rates{background:var(--card); border:1px solid var(--line); border-radius:11px; padding:16px 18px;}
+.hjb-rates h4{margin-bottom:12px; font-size:14px; font-weight:700;}
+.hjb-rates h4 span{font-family:'IBM Plex Mono',monospace; font-size:11px; color:#fff; background:var(--amber-d); padding:2px 7px; border-radius:5px; margin-left:6px;}
+.hjb-rates-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px 18px;}
+@media(min-width:720px){.hjb-rates-grid{grid-template-columns:repeat(4,1fr);}}
+.hjb-rates-grid div{font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; border-bottom:1px solid #E4E7EA; padding-bottom:6px;}
+.hjb-rates-grid span{display:block; font-family:'IBM Plex Sans KR'; font-size:11px; color:var(--steel); font-weight:400; margin-bottom:2px;}
+.hjb-rates-grid em{font-style:normal; font-size:11px; color:var(--steel); font-weight:400;}
+
+/* 명세서 모달 */
+.hjb-modal{position:fixed; inset:0; background:rgba(10,12,14,.55); display:grid; place-items:center; padding:16px; z-index:50; animation:fade .15s;}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.hjb-slip{background:#fff; border-radius:14px; width:100%; max-width:440px; max-height:92vh; overflow-y:auto; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.hjb-slip-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;}
+.hjb-slip-top h3{margin-top:2px; font-size:20px;}
+.hjb-slip-top h3 span{font-size:12px; color:#fff; background:var(--steel); padding:2px 8px; border-radius:20px; margin-left:6px; vertical-align:middle;}
+.hjb-x{border:1px solid var(--line); background:#fff; border-radius:7px; font-family:inherit; font-size:12px; padding:6px 11px; cursor:pointer; color:var(--steel);}
+.hjb-x:hover{background:#F0F1F3;}
+.hjb-slip-meta{display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#F6F7F8; border-radius:9px; padding:12px 14px; margin-bottom:14px;}
+.hjb-slip-meta div{font-size:13px; font-weight:500;}
+.hjb-slip-meta span{display:block; font-size:10px; color:var(--steel); margin-bottom:2px;}
+.hjb-slip-gross{background:var(--ink); color:#fff; border-radius:9px; padding:13px 16px; margin-bottom:12px;}
+.hjb-slip-gross span{font-size:12px; color:#9BA3AD;}
+.hjb-slip-gross b{display:block; font-family:'IBM Plex Mono',monospace; font-size:24px; color:var(--amber); margin:2px 0;}
+.hjb-slip-gross em{font-style:normal; font-family:'IBM Plex Mono',monospace; font-size:11px; color:#8993a0;}
+.hjb-slip-table{width:100%; border-collapse:collapse; margin-bottom:6px;}
+.hjb-slip-table th{text-align:left; font-size:11px; color:var(--steel); font-weight:600; padding:6px 4px; border-bottom:1px solid var(--line);}
+.hjb-slip-table th:last-child{text-align:right;}
+.hjb-slip-table td{padding:7px 4px; font-size:13px; border-bottom:1px solid #EEF0F2;}
+.hjb-slip-table td:last-child{text-align:right; font-family:'IBM Plex Mono',monospace;}
+.hjb-slip-table tr.muted td{color:#B0B6BC;}
+.hjb-slip-subtotal td{font-weight:700; color:var(--danger); border-bottom:2px solid var(--ink);}
+.hjb-slip-net{display:flex; justify-content:space-between; align-items:center; padding:14px 4px 6px;}
+.hjb-slip-net span{font-size:14px; font-weight:600;}
+.hjb-slip-net b{font-family:'IBM Plex Mono',monospace; font-size:24px;}
+.hjb-slip-retire{background:#FFF6E3; border:1px solid #F1D79A; border-radius:9px; padding:12px 14px; margin-top:10px;}
+.hjb-slip-retire .row{display:flex; justify-content:space-between; align-items:baseline;}
+.hjb-slip-retire span{font-size:12px; font-weight:600; color:var(--amber-d);}
+.hjb-slip-retire b{font-family:'IBM Plex Mono',monospace; font-size:16px; color:var(--amber-d);}
+.hjb-slip-retire p{margin-top:7px; font-size:11.5px; line-height:1.6; color:#6b5a2e;}
+.hjb-slip-retire p b{font-size:11.5px;}
+.hjb-slip-foot{font-size:10.5px; color:var(--steel); margin-top:12px; line-height:1.5;}
+
+/* 근로자 폼 */
+.hjb-form{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;}
+.hjb-form input{flex:1; min-width:120px; font-family:inherit; font-size:14px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card);}
+.hjb-form input:focus{outline:2px solid var(--amber); outline-offset:-1px;}
+.hjb-form button{border:0; background:var(--ink); color:#fff; font-family:inherit; font-size:14px; font-weight:600; padding:10px 20px; border-radius:8px; cursor:pointer;}
+.hjb-form button:hover{background:#2a2e33;}
+.hjb-wlist{display:flex; flex-direction:column; gap:8px;}
+.hjb-wrow{display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:9px; padding:12px 16px; flex-wrap:wrap;}
+.hjb-winfo b{font-size:15px;}
+.hjb-wwage{font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--steel); margin-left:auto;}
+.hjb-wdays{font-size:12px; color:var(--steel); font-family:'IBM Plex Mono',monospace;}
+.hjb-del{border:1px solid #E0C4C0; background:#fff; color:var(--danger); font-family:inherit; font-size:12px; padding:6px 11px; border-radius:7px; cursor:pointer;}
+.hjb-del:hover{background:#FBEEEC;}
+.hjb-footer{text-align:center; font-size:11px; color:var(--steel); padding:20px; border-top:1px solid var(--line);}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important;}}
+</style>
+</head>
+<body>
+  <header class="hjb-bar">
+    <div class="hjb-brand">
+      <span class="hjb-mark">현</span>
+      <div>
+        <h1>현장장부</h1>
+        <p>건설 일용직 노무관리 · 데모</p>
+      </div>
+    </div>
+    <div class="hjb-site">
+      <span class="hjb-site-label">현장</span>
+      <b id="site-name"></b>
+      <span class="hjb-site-month" id="site-month"></span>
+    </div>
+  </header>
+
+  <nav class="hjb-tabs" id="tabs">
+    <button data-tab="intro">소개</button>
+    <button data-tab="att">출역부</button>
+    <button data-tab="settle">정산·명세</button>
+    <button data-tab="workers">근로자</button>
+  </nav>
+
+  <main class="hjb-main" id="view"></main>
+
+  <footer class="hjb-footer">
+    현장장부 데모 · 가상 데이터로 동작 · 규정 수치 2026년 기준 · 바닐라 JS 단일 파일
+  </footer>
+
+<script>
+/* =============================================================
+   현장장부 — 건설 일용직 노무관리 데모 (바닐라 JS, 단일 파일)
+   출역(공수) → 노임 → 4대보험/퇴직공제 판정 → 노임명세서
+   설계: 건설현장 일용직 경험을 그대로 기능으로 옮김.
+   ============================================================= */
+
+/* ── 규정 상수 (2026년 적용) — 실무에선 설정/DB로 관리 ── */
+const RATES = {
+  nationalPension: 0.0475,   // 국민연금 근로자 4.75% (총 9.5%)
+  healthInsurance: 0.03595,  // 건강보험 근로자 3.595% (총 7.19%)
+  longTermCare: 0.1295,      // 장기요양 = 건강보험료의 12.95%
+  employmentInsurance: 0.009,// 고용보험(실업급여) 0.9%
+  taxDailyDeduction: 150000, // 일용 근로소득공제 일 15만원
+  taxRate: 0.06,             // 세율 6%
+  taxCredit: 0.55,           // 근로소득세액공제 55% → 실효 2.7%
+  localTaxRate: 0.10,        // 지방소득세 = 소득세 10%
+  insuranceThresholdDays: 8, // 건설 일용직: 현장 월 8일 이상 → 국민연금·건강보험 가입
+  retirementPerDay: 8700,    // 퇴직공제부금 일액(2026.4.1~, 사업주 부담)
+  retirementVestingDays: 252 // 퇴직공제금 수령 기준 적립일수
+};
+
+/* ── 가상 데이터 ── */
+const SITE = { name: "일산 마두 근린생활시설 신축공사", month: "2026-07" };
+
+const SEED_WORKERS = [
+  { id: "w1", name: "김철수", job: "형틀목공", wage: 270000 },
+  { id: "w2", name: "이영호", job: "철근공",   wage: 260000 },
+  { id: "w3", name: "박민수", job: "보통인부", wage: 170000 },
+  { id: "w4", name: "정대현", job: "미장공",   wage: 250000 },
+  { id: "w5", name: "최준영", job: "방수공",   wage: 240000 }
+];
+
+// [일(day), 공수] 목록으로 출역 seed
+function seed(list){
+  const m = {};
+  list.forEach(function(pair){ m["2026-07-" + String(pair[0]).padStart(2,"0")] = pair[1]; });
+  return m;
+}
+const SEED_ATT = {
+  // 형틀목공 18일 + 야간연장 2일(1.5) → 연금·건강 대상
+  w1: seed([[1,1],[2,1],[3,1],[6,1],[7,1],[8,1],[9,1.5],[10,1],[13,1],[14,1],[15,1],[16,1.5],[17,1],[20,1],[21,1],[22,1],[23,1],[24,1]]),
+  // 철근공 15일 → 대상
+  w2: seed([[1,1],[2,1],[3,1],[7,1],[8,1],[9,1],[10,1],[14,1],[15,1],[16,1],[17,1],[21,1],[22,1],[23,1],[24,1]]),
+  // 보통인부 6일만 → 국민연금·건강보험 "제외"(8일 미만), 고용·산재만 적용
+  w3: seed([[6,1],[7,1],[13,1],[14,1],[20,1],[21,1]]),
+  // 미장공 10일 + 야간연장 2일 → 대상
+  w4: seed([[8,1],[9,1],[10,1.5],[15,1],[16,1],[17,1.5],[22,1],[23,1],[24,1],[29,1]]),
+  // 방수공 정확히 8일 → 대상(기준선)
+  w5: seed([[2,1],[3,1],[9,1],[10,1],[16,1],[17,1],[23,1],[24,1]])
+};
+
+/* ── 상태 ── */
+const state = {
+  tab: "intro",
+  workers: SEED_WORKERS.map(function(w){ return Object.assign({}, w); }),
+  att: JSON.parse(JSON.stringify(SEED_ATT))
+};
+
+/* ── 유틸 ── */
+function won(n){ return Math.round(n).toLocaleString("ko-KR") + "원"; }
+function wonN(n){ return Math.round(n).toLocaleString("ko-KR"); }
+function gClass(g){ return g===1 ? "g1" : g===0.5 ? "g05" : g===1.5 ? "g15" : ""; }
+
+function getMonthDays(ym){
+  const parts = ym.split("-"); const y = +parts[0], m = +parts[1];
+  const count = new Date(y, m, 0).getDate();
+  const out = [];
+  for (let day=1; day<=count; day++){
+    const dow = new Date(y, m-1, day).getDay(); // 0=일 … 6=토
+    out.push({ day: day, dow: dow, key: ym + "-" + String(day).padStart(2,"0") });
+  }
+  return out;
+}
+
+/* ── 핵심 계산: 근로자 1명의 월 정산 (순수 함수) ── */
+function settle(worker, att){
+  const gongsuList = Object.values(att || {}).filter(function(g){ return g>0; });
+  const workedDays = gongsuList.length;
+  const totalGongsu = gongsuList.reduce(function(s,g){ return s+g; }, 0);
+  const gross = totalGongsu * worker.wage;                 // 노임 = 공수합 × 일당
+
+  const npHealth = workedDays >= RATES.insuranceThresholdDays; // 8일↑ → 국민연금·건강보험
+  const empSan   = workedDays >= 1;                            // 근로 즉시 → 고용·산재
+
+  const pension = npHealth ? Math.floor(gross * RATES.nationalPension) : 0;
+  const health  = npHealth ? Math.floor(gross * RATES.healthInsurance) : 0;
+  const ltc     = npHealth ? Math.floor(health * RATES.longTermCare)  : 0;
+  const emp     = empSan   ? Math.floor(gross * RATES.employmentInsurance) : 0;
+
+  // 일용 소득세: 일별로 15만원 공제 후 실효 2.7%
+  let incomeTax = 0;
+  gongsuList.forEach(function(g){
+    const dayWage = g * worker.wage;
+    const taxable = Math.max(0, dayWage - RATES.taxDailyDeduction);
+    incomeTax += Math.floor(taxable * RATES.taxRate * (1 - RATES.taxCredit));
+  });
+  const localTax = Math.floor(incomeTax * RATES.localTaxRate);
+
+  const totalDeduction = pension + health + ltc + emp + incomeTax + localTax;
+  const net = gross - totalDeduction;
+  const retirement = workedDays * RATES.retirementPerDay;  // 사업주 부담, 적립
+
+  return {
+    workedDays: workedDays, totalGongsu: totalGongsu, gross: gross,
+    npHealth: npHealth, empSan: empSan,
+    deductions: { pension: pension, health: health, ltc: ltc, emp: emp, incomeTax: incomeTax, localTax: localTax },
+    totalDeduction: totalDeduction, net: net, retirement: retirement
+  };
+}
+
+/* ── 뷰: 소개 ── */
+function introHTML(){
+  const points = [
+    ["공수(工數)로 센다","현장은 '며칠'이 아니라 '공수'로 계산한다. 반나절은 0.5공수, 야간 연장은 1.5공수. 일 단위로만 세면 실제 노임과 어긋난다. 그래서 출역부를 공수 단위로 만들었다."],
+    ["4대보험을 투명하게","일용직으로 일할 때, 내 일당에서 뭐가 왜 빠지는지 아무도 알려주지 않았다. 현장 월 8일을 넘기는 순간 국민연금·건강보험이 잡히는데, 이 판정을 근거와 함께 미리 보이게 했다."],
+    ["퇴직공제를 눈에 보이게","하루 일할 때마다 퇴직공제부금이 쌓이지만 대부분의 일용직이 이걸 모른다. 252일을 채우면 목돈인데. 그래서 적립 현황을 근로자 기준으로 노출했다."],
+    ["제대로 된 명세서","일용직은 노임명세서를 제대로 받아본 적이 거의 없다. 그래서 근로자가 바로 이해하는 명세서를 기본 산출물로 넣었다."]
+  ];
+  let cards = "";
+  points.forEach(function(p, i){
+    cards += '<div class="hjb-point"><span class="hjb-point-no">'+String(i+1).padStart(2,"0")+'</span><div><h3>'+p[0]+'</h3><p>'+p[1]+'</p></div></div>';
+  });
+  return ''
+    + '<div class="hjb-intro-lead">'
+    +   '<p class="hjb-eyebrow">PORTFOLIO · 건설 노무 도메인 데모</p>'
+    +   '<h2>건설박사를 만드는 회사라면,<br><em>현장을 겪어본 개발자</em>가 필요하다고 생각했습니다.</h2>'
+    +   '<p class="hjb-intro-body">이 앱은 건설 일용직의 <b>출역 → 노임 → 4대보험/퇴직공제 → 명세서</b>를 한 흐름으로 처리하는 미니 노무관리 툴입니다. 저는 실제 건설현장에서 일용직으로 일했고, 그때 몸으로 겪은 불편을 그대로 기능 설계에 반영했습니다. 규정 수치(퇴직공제 8,700원, 국민연금 9.5%, 건강보험 7.19%, 건설 일용직 월 8일 기준)는 2026년 최신 기준으로 맞췄습니다.</p>'
+    + '</div>'
+    + '<div class="hjb-points">' + cards + '</div>'
+    + '<div class="hjb-intro-foot">'
+    +   '<div><span class="hjb-foot-label">이렇게 확장합니다</span><p>현재는 데모라 상태를 메모리에 두지만, 실서비스에선 데이터를 <b>TypeScript 타입 + RDBMS(PostgreSQL) 스키마</b>로 모델링하고(근로자·현장·출역·정산), 사업주별 격리와 4대보험 신고 연계를 붙이고, <b>Docker</b>로 배포하는 구조를 생각하고 있습니다.</p></div>'
+    +   '<div class="hjb-chips"><span>Vanilla JS</span><span>TypeScript</span><span>RDBMS</span><span>Docker</span><span>4대보험 연계</span></div>'
+    + '</div>';
+}
+
+/* ── 뷰: 출역부 ── */
+function attendanceHTML(){
+  const days = getMonthDays(SITE.month);
+  let head = '<th class="sticky-col hjb-namehead">근로자</th>';
+  days.forEach(function(d){
+    const cls = d.dow===0 ? "sun" : d.dow===6 ? "sat" : "";
+    head += '<th class="'+cls+'"><span class="d-num">'+d.day+'</span><span class="d-dow">'+"일월화수목금토"[d.dow]+'</span></th>';
+  });
+  head += '<th class="hjb-sumhead">일수</th><th class="hjb-sumhead">공수</th>';
+
+  let rows = "";
+  state.workers.forEach(function(w){
+    const wa = state.att[w.id] || {};
+    const vals = Object.values(wa).filter(function(g){ return g>0; });
+    const dcount = vals.length;
+    const gsum = vals.reduce(function(s,g){ return s+g; }, 0);
+    let cells = '<td class="sticky-col hjb-namecell"><b>'+w.name+'</b><span>'+w.job+'</span></td>';
+    days.forEach(function(d){
+      const g = wa[d.key] || 0;
+      const wknd = (d.dow===0 || d.dow===6);
+      cells += '<td class="hjb-cell '+gClass(g)+(wknd?' wknd':'')+'" data-cell data-wid="'+w.id+'" data-key="'+d.key+'" data-wknd="'+(wknd?1:0)+'" role="button" tabindex="0">'+(g?g:'')+'</td>';
+    });
+    cells += '<td class="hjb-sum" id="days-'+w.id+'">'+dcount+'</td><td class="hjb-sum amber" id="gongsu-'+w.id+'">'+gsum+'</td>';
+    rows += '<tr>'+cells+'</tr>';
+  });
+
+  return ''
+    + '<div class="hjb-grid-head"><h2>출역부 <span>· '+SITE.month.replace("-",". ")+'</span></h2>'
+    +   '<div class="hjb-legend"><span><i class="sw g05"></i> 0.5 반일</span><span><i class="sw g1"></i> 1.0 정상</span><span><i class="sw g15"></i> 1.5 연장</span><span class="hjb-legend-hint">셀을 눌러 공수 입력</span></div>'
+    + '</div>'
+    + '<div class="hjb-note"><span class="hjb-note-tag">🦺 현장 노트 · 공수 입력</span><p>현장 반장은 매일 "누가 몇 공수 나왔나"를 적는다. 반나절(0.5)·야간 연장(1.5)이 흔해서, 하루=1로만 세는 시스템은 실제 노임과 안 맞는다. 이 출역부는 그래서 공수 단위다.</p></div>'
+    + '<div class="hjb-grid-scroll"><table class="hjb-grid"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+/* ── 뷰: 정산·명세 ── */
+function settlementHTML(){
+  const results = state.workers.map(function(w){ return { w: w, s: settle(w, state.att[w.id]) }; });
+  const totals = results.reduce(function(t, r){
+    t.gross += r.s.gross; t.ded += r.s.totalDeduction; t.net += r.s.net; t.retire += r.s.retirement;
+    if (r.s.npHealth) t.insured += 1;
+    return t;
+  }, { gross:0, ded:0, net:0, retire:0, insured:0 });
+
+  let cards = "";
+  results.forEach(function(r){
+    const w = r.w, s = r.s;
+    const reason = !s.npHealth ? '<p class="hjb-reason">출역 '+s.workedDays+'일 &lt; 8일 → 국민연금·건강보험 가입 제외</p>' : '';
+    cards += ''
+      + '<div class="hjb-card">'
+      +   '<div class="hjb-card-top"><div><b>'+w.name+'</b> <span class="hjb-job">'+w.job+'</span></div><span class="hjb-daily">'+won(w.wage)+'/공수</span></div>'
+      +   '<div class="hjb-card-stats"><div><span>출역</span>'+s.workedDays+'일</div><div><span>공수</span>'+s.totalGongsu+'</div><div><span>노임</span>'+won(s.gross)+'</div></div>'
+      +   '<div class="hjb-badges">'+badge(s.npHealth,"국민연금")+badge(s.npHealth,"건강보험")+badge(s.empSan,"고용보험")+badge(s.empSan,"산재")+'</div>'
+      +   reason
+      +   '<div class="hjb-card-money"><div class="hjb-ded"><span>공제 합계</span><b>− '+won(s.totalDeduction)+'</b></div><div class="hjb-net"><span>실지급액</span><b>'+won(s.net)+'</b></div></div>'
+      +   '<div class="hjb-card-foot"><span class="hjb-retire-tag">퇴직공제 적립 <b>'+won(s.retirement)+'</b></span><button class="hjb-slip-btn" data-slip="'+w.id+'">명세서 보기</button></div>'
+      + '</div>';
+  });
+
+  return ''
+    + '<div class="hjb-grid-head"><h2>정산 · 명세 <span>· '+SITE.month.replace("-",". ")+'</span></h2></div>'
+    + '<div class="hjb-summary">'
+    +   '<div class="cell"><span>노임 총액</span><b>'+won(totals.gross)+'</b></div>'
+    +   '<div class="cell"><span>공제 합계</span><b>'+won(totals.ded)+'</b></div>'
+    +   '<div class="cell hi"><span>실지급 합계</span><b>'+won(totals.net)+'</b></div>'
+    +   '<div class="cell"><span>퇴직공제 적립</span><b>'+won(totals.retire)+'</b></div>'
+    +   '<div class="cell"><span>4대보험 대상</span><b>'+totals.insured+' / '+state.workers.length+'명</b></div>'
+    + '</div>'
+    + '<div class="hjb-note"><span class="hjb-note-tag">🦺 현장 노트 · 4대보험 판정</span><p>건설 일용직은 <b>한 현장에서 월 8일 이상</b> 일하면 국민연금·건강보험 가입 대상이 된다(2018년 20일→8일로 완화). 고용·산재는 근로 즉시 대상. 아래 박민수(6일)처럼 8일을 못 넘기면 국민연금·건강보험은 빠진다 — 이걸 근로자가 미리 알 수 있게 근거와 함께 표시했다.</p></div>'
+    + '<div class="hjb-cards">'+cards+'</div>'
+    + '<div class="hjb-rates"><h4>적용 요율·기준 <span>2026년</span></h4><div class="hjb-rates-grid">'
+    +   '<div><span>국민연금</span>9.5% <em>(근로자 4.75%)</em></div>'
+    +   '<div><span>건강보험</span>7.19% <em>(근로자 3.595%)</em></div>'
+    +   '<div><span>장기요양</span>건보료의 12.95%</div>'
+    +   '<div><span>고용보험</span>0.9% <em>(실업급여)</em></div>'
+    +   '<div><span>산재보험</span>전액 사업주</div>'
+    +   '<div><span>일용 소득세</span>(일당−15만)×2.7%</div>'
+    +   '<div><span>퇴직공제</span>일 8,700원 <em>(사업주)</em></div>'
+    +   '<div><span>연금·건보 기준</span>현장 월 8일↑</div>'
+    + '</div></div>';
+}
+
+function badge(on, label){
+  return '<span class="hjb-badge '+(on?"hjb-badge-on":"hjb-badge-off")+'"><span class="hjb-dot"></span>'+label+' '+(on?"대상":"제외")+'</span>';
+}
+
+/* ── 뷰: 근로자 ── */
+function workersHTML(){
+  let list = "";
+  state.workers.forEach(function(w){
+    const dcount = Object.values(state.att[w.id] || {}).filter(function(g){ return g>0; }).length;
+    list += '<div class="hjb-wrow"><div class="hjb-winfo"><b>'+w.name+'</b> <span class="hjb-job">'+w.job+'</span></div><span class="hjb-wwage">'+won(w.wage)+'/공수</span><span class="hjb-wdays">이번 달 '+dcount+'일</span><button class="hjb-del" data-del="'+w.id+'">삭제</button></div>';
+  });
+  return ''
+    + '<div class="hjb-grid-head"><h2>근로자 <span>· '+state.workers.length+'명</span></h2></div>'
+    + '<div class="hjb-form">'
+    +   '<input id="f-name" placeholder="이름" />'
+    +   '<input id="f-job" placeholder="직종 (예: 형틀목공)" />'
+    +   '<input id="f-wage" type="number" placeholder="일당(원)" />'
+    +   '<button id="f-add">근로자 추가</button>'
+    + '</div>'
+    + '<div class="hjb-wlist">'+list+'</div>';
+}
+
+/* ── 명세서 모달 ── */
+function openSlip(wid){
+  const w = state.workers.find(function(x){ return x.id===wid; });
+  const s = settle(w, state.att[wid]);
+  const d = s.deductions;
+  const rows = [
+    ["국민연금 (4.75%)", d.pension],
+    ["건강보험 (3.595%)", d.health],
+    ["장기요양 (건보 12.95%)", d.ltc],
+    ["고용보험 (0.9%)", d.emp],
+    ["소득세 (일용)", d.incomeTax],
+    ["지방소득세", d.localTax]
+  ];
+  let trs = "";
+  rows.forEach(function(r){
+    trs += '<tr class="'+(r[1]===0?"muted":"")+'"><td>'+r[0]+'</td><td>'+(r[1]===0?"-":"− "+won(r[1]))+'</td></tr>';
+  });
+
+  const modal = document.createElement("div");
+  modal.className = "hjb-modal";
+  modal.innerHTML = ''
+    + '<div class="hjb-slip">'
+    +   '<div class="hjb-slip-top"><div><p class="hjb-eyebrow">노임명세서 · 근로자용</p><h3>'+w.name+' <span>'+w.job+'</span></h3></div><button class="hjb-x" id="slip-close">닫기</button></div>'
+    +   '<div class="hjb-slip-meta"><div><span>현장</span>'+SITE.name+'</div><div><span>귀속월</span>'+SITE.month.replace("-",". ")+'</div><div><span>일당</span>'+won(w.wage)+'</div><div><span>출역</span>'+s.workedDays+'일 / '+s.totalGongsu+'공수</div></div>'
+    +   '<div class="hjb-slip-gross"><span>노임 총액</span><b>'+won(s.gross)+'</b><em>'+s.totalGongsu+'공수 × '+wonN(w.wage)+'</em></div>'
+    +   '<table class="hjb-slip-table"><thead><tr><th>공제 항목</th><th>금액</th></tr></thead><tbody>'+trs+'<tr class="hjb-slip-subtotal"><td>공제 합계</td><td>− '+won(s.totalDeduction)+'</td></tr></tbody></table>'
+    +   '<div class="hjb-slip-net"><span>실지급액</span><b>'+won(s.net)+'</b></div>'
+    +   '<div class="hjb-slip-retire"><div class="row"><span>퇴직공제 적립 (사업주 부담)</span><b>'+won(s.retirement)+'</b></div><p>이번 달 '+s.workedDays+'일 × '+wonN(RATES.retirementPerDay)+'원. 여러 현장 합산 '+RATES.retirementVestingDays+'일을 채우면 퇴직공제금으로 수령할 수 있습니다. <b>일당에서 빠지는 돈이 아니라 나에게 쌓이는 돈</b>입니다.</p></div>'
+    +   '<p class="hjb-slip-foot">※ 데모용 간이 계산입니다. 국민연금 기준소득월액 상·하한, 소액부징수 등 일부 예외는 생략했습니다.</p>'
+    + '</div>';
+  document.body.appendChild(modal);
+  modal.addEventListener("click", function(e){ if (e.target===modal) modal.remove(); });
+  modal.querySelector("#slip-close").addEventListener("click", function(){ modal.remove(); });
+}
+
+/* ── 렌더 & 이벤트 배선 ── */
+function viewHTML(){
+  if (state.tab==="intro")  return introHTML();
+  if (state.tab==="att")    return attendanceHTML();
+  if (state.tab==="settle") return settlementHTML();
+  if (state.tab==="workers")return workersHTML();
+  return "";
+}
+
+function render(){
+  document.querySelectorAll("#tabs button").forEach(function(b){
+    b.classList.toggle("on", b.dataset.tab===state.tab);
+  });
+  document.getElementById("view").innerHTML = viewHTML();
+  attachEvents();
+}
+
+function attachEvents(){
+  if (state.tab==="att")     wireGrid();
+  if (state.tab==="settle")  wireSettle();
+  if (state.tab==="workers") wireWorkers();
+}
+
+// 출역부: 셀 클릭 → 공수 순환 (전체 재렌더 없이 셀+요약만 갱신 → 스크롤 유지)
+function wireGrid(){
+  const grid = document.querySelector(".hjb-grid");
+  if (!grid) return;
+  function cycle(td){
+    const wid = td.dataset.wid, key = td.dataset.key, wknd = td.dataset.wknd==="1";
+    const map = { "0":1, "1":0.5, "0.5":1.5, "1.5":0 };
+    const cur = (state.att[wid] && state.att[wid][key]) || 0;
+    const next = map[String(cur)];
+    if (!state.att[wid]) state.att[wid] = {};
+    if (next===0) delete state.att[wid][key]; else state.att[wid][key] = next;
+    td.className = "hjb-cell " + gClass(next) + (wknd?" wknd":"");
+    td.textContent = next ? next : "";
+    const vals = Object.values(state.att[wid]||{}).filter(function(g){ return g>0; });
+    document.getElementById("days-"+wid).textContent = vals.length;
+    document.getElementById("gongsu-"+wid).textContent = vals.reduce(function(s,g){ return s+g; }, 0);
+  }
+  grid.addEventListener("click", function(e){
+    const td = e.target.closest("[data-cell]"); if (td) cycle(td);
+  });
+  grid.addEventListener("keydown", function(e){
+    const td = e.target.closest("[data-cell]");
+    if (td && (e.key==="Enter" || e.key===" ")){ e.preventDefault(); cycle(td); }
+  });
+}
+
+function wireSettle(){
+  document.querySelectorAll("[data-slip]").forEach(function(btn){
+    btn.addEventListener("click", function(){ openSlip(btn.dataset.slip); });
+  });
+}
+
+function wireWorkers(){
+  const add = document.getElementById("f-add");
+  if (add) add.addEventListener("click", function(){
+    const name = document.getElementById("f-name").value.trim();
+    const job  = document.getElementById("f-job").value.trim();
+    const wage = Number(document.getElementById("f-wage").value);
+    if (!name || !wage) return;
+    state.workers.push({ id: "w"+(Date.now()%100000), name: name, job: job||"인부", wage: wage });
+    render();
+  });
+  document.querySelectorAll("[data-del]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const id = btn.dataset.del;
+      state.workers = state.workers.filter(function(w){ return w.id!==id; });
+      delete state.att[id];
+      render();
+    });
+  });
+}
+
+// 탭 버튼 (헤더에 고정 — 1회만 배선)
+document.querySelectorAll("#tabs button").forEach(function(b){
+  b.addEventListener("click", function(){ state.tab = b.dataset.tab; render(); });
+});
+
+// 초기화
+document.getElementById("site-name").textContent = SITE.name;
+document.getElementById("site-month").textContent = SITE.month.replace("-",". ");
+render();
+</script>
+</body>
+</html>
